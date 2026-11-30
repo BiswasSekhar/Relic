@@ -13,13 +13,13 @@ Inkplate is a small layer-based poster editor built with HTML, JavaScript, and c
 ![Inkplate displaying the Orbit study poster beside its layer and editing controls](inkplate-preview.png)
 
 1. On **Windows x64**, have Microsoft Edge WebView2 Runtime and **x64 Node.js 18 or later with npm** installed. Node runs the setup command. Relic opens apps directly afterward.
-2. Download the [setup archive](https://github.com/BiswasSekhar/Relic/releases/download/v0.3.0/relic-desktop-setup-0.3.0.tgz) and [Inkplate sample](https://github.com/BiswasSekhar/Relic/releases/download/v0.3.0/inkplate.relic) into the same folder. Open PowerShell there and run the command below.
+2. Run this in PowerShell. npm downloads the Windows installer from GitHub and runs it for your Windows account.
 
    ```powershell
-   npx --offline --yes --package=./relic-desktop-setup-0.3.0.tgz relic-setup setup
+   npx --yes --package=https://github.com/BiswasSekhar/Relic/releases/download/v0.3.0/relic-desktop-setup-0.3.0.tgz relic-setup setup
    ```
 
-3. Double-click `inkplate.relic` and choose **Install as app**. Select **Orbital lines**, drag the artwork, and close the window. Open **Start → Relic Apps → Inkplate** to continue editing.
+3. Download [Inkplate](https://github.com/BiswasSekhar/Relic/releases/download/v0.3.0/inkplate.relic), double-click it, and choose **Install as app**. Select **Orbital lines**, drag the artwork, and close the window. Open **Start → Relic Apps → Inkplate** to continue editing.
 
 Setup registers the file opener for the current Windows user and installs the Relic skills for Claude Code and Codex. The editor’s assets ship inside the sample, so editing and export work offline.
 
@@ -43,6 +43,8 @@ Open the resulting file to preview it. To install from the command line and veri
 Choose a stable lowercase app ID and write each build to a fresh output path outside the input folder. Include a square 16–256 px `icon.png` or `favicon.png`, or supply `--icon`. Relic generates an initial-based icon when the build has no artwork.
 
 ### Use a coding agent
+
+Use the [copy-paste setup and install prompt](INSTALL-PROMPT.md) to let a local agent set up Relic from the GitHub release, package the current app, and verify its Start menu entry.
 
 With the project open locally, ask Claude Code `/relic Make this site an app` or ask Codex `$relic Make this site an app`. In a hosted chat that supports custom skills and Python execution, upload the [portable skill](https://github.com/BiswasSekhar/Relic/releases/download/v0.3.0/relic-skill.zip) and supply the exported app files. Ask for the finished `.relic` file, then open the download on Windows.
 

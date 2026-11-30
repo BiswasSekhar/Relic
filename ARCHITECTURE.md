@@ -119,6 +119,14 @@ An earlier host wrote shortcuts that pass the stored package path. They still op
 
 **Automation.** The GUI executable can return normally when a user declines an update. The Python installation helper checks the resulting Start entry before reporting success. Callers that need that guarantee should use the helper.
 
+## Proposed model connections and scheduled jobs
+
+A Relic app that only needs a model response would send a structured request to the host. The host would ask the user to connect a provider in a native Relic panel, store the credential with the operating system, and grant that app permission to call the provider. One first use case is a tool that summarizes text the user submits. The app would receive the result and status. Provider credentials would stay in the host.
+
+A task that needs to inspect or edit a project would use a coding-agent integration. Codex offers the SDK and app server for this. Relic could open a session in a user-selected folder and keep Codex's authentication and approval flow. For Claude, public Relic apps can use an Anthropic API key or a supported cloud provider. Embedding the official Claude Code client with subscription sign-in is a separate integration governed by Anthropic's terms. A Claude-hosted artifact does not bring its model or connector permissions across when exported. [Codex SDK](https://learn.chatgpt.com/docs/codex-sdk) · [Codex authentication](https://learn.chatgpt.com/docs/auth) · [Anthropic authentication terms](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use)
+
+A scheduled task would be a user-approved job with a provider, a fixed action, its allowed inputs, a schedule, and an output location. A host-owned runner could use Windows Task Scheduler to start even when the Relic window is closed. Local execution depends on the PC being available. A cloud schedule would need its own hosted runtime and supported automation credentials. The first implementation can reuse the same job for **Run now** and scheduled runs, keep a run history, and allow the user to pause it from Relic. The current host runs packaged web content and has no model or scheduling bridge.
+
 ## Extension points and verification
 
 | Proposed change | What to preserve or test |
