@@ -1,0 +1,11 @@
+{
+  "updatedAt": "2026-11-30T10:00:00Z",
+  "summary": "The release checklist is ready for review. The team is waiting on one decision about the rollout window.",
+  "github": [
+    {"title": "Release checklist updated", "detail": "The Windows install and update checks are ready for review."},
+    {"title": "Dashboard refresh approved", "detail": "The change keeps the last good summary visible while a report is being written."}
+  ],
+  "slack": [
+    {"title": "Rollout window still open", "detail": "The release channel is deciding between Wednesday morning and Thursday afternoon."}
+  ]
+}

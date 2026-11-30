@@ -1,4 +1,4 @@
-use super::{digest_scheme, valid_id, InstallSource};
+use super::{digest_scheme, summary::Summary, valid_id, InstallSource};
 use serde::{Deserialize, Serialize};
 use std::{
     error::Error,
@@ -6,6 +6,7 @@ use std::{
     io::{ErrorKind, Write},
     os::windows::fs::OpenOptionsExt,
     path::{Path, PathBuf},
+    sync::Arc,
 };
 use tauri::{
     menu::{Menu, MenuItem},
@@ -146,6 +147,10 @@ impl Location {
 
     fn package(&self, digest: &str) -> PathBuf {
         self.versions.join(format!("{digest}.relic"))
+    }
+
+    pub fn summary_grant(&self, digest: &str) -> PathBuf {
+        self.versions.join(format!("{digest}.summary.json"))
     }
 
     fn icon(&self, digest: &str) -> PathBuf {
@@ -391,6 +396,7 @@ pub fn with_action<'a>(
     builder: WebviewWindowBuilder<'a, Wry, App>,
     source: InstallSource,
     window_scheme: String,
+    summary: Option<Arc<Summary>>,
 ) -> Result<WebviewWindowBuilder<'a, Wry, App>> {
     let location = Location::for_id(&source.id)?;
     let installed = location.is_installed(&source.digest);
@@ -403,8 +409,42 @@ pub fn with_action<'a>(
         None::<&str>,
     )?;
     let menu = Menu::with_items(app, &[&item])?;
+    if summary.is_some() {
+        menu.append(&MenuItem::with_id(
+            app,
+            "choose-summary",
+            "Connect summary file…",
+            true,
+            None::<&str>,
+        )?)?;
+        menu.append(&MenuItem::with_id(
+            app,
+            "disconnect-summary",
+            "Disconnect summary file",
+            true,
+            None::<&str>,
+        )?)?;
+    }
     Ok(builder.menu(menu).on_menu_event(move |_, event| {
         if event.id() != "install" {
+            if let Some(summary) = &summary {
+                let result = match event.id().as_ref() {
+                    "choose-summary" => rfd::FileDialog::new()
+                        .set_title("Choose a summary JSON file to share with this app")
+                        .add_filter("JSON summary", &["json"])
+                        .pick_file()
+                        .map_or(Ok(()), |path| summary.choose(&path)),
+                    "disconnect-summary" => summary.disconnect().map_err(Into::into),
+                    _ => Ok(()),
+                };
+                if let Err(error) = result {
+                    rfd::MessageDialog::new()
+                        .set_title("Could not change the summary file")
+                        .set_description(error.to_string())
+                        .set_level(rfd::MessageLevel::Error)
+                        .show();
+                }
+            }
             return;
         }
         match location.install(&source, || location.confirm_replacement()) {

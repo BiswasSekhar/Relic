@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team Brief</title>
+  <link rel="stylesheet" href="brief.css">
+  <script defer src="brief.js"></script>
+</head>
+<body>
+  <header>
+    <span class="mark" aria-hidden="true"></span>
+    <span>Team Brief</span>
+    <span id="status" role="status">Waiting for a summary file</span>
+  </header>
+  <main>
+    <section class="lead" aria-labelledby="title">
+      <p class="date"><time id="updated" hidden></time></p>
+      <h1 id="title">What changed?</h1>
+      <p id="overview">Choose <strong>Connect summary file…</strong> in the Relic menu to follow a local GitHub and Slack brief.</p>
+    </section>
+    <div id="activity" class="streams" hidden>
+      <section>
+        <h2>GitHub</h2>
+        <ul id="github"></ul>
+      </section>
+      <section>
+        <h2>Slack</h2>
+        <ul id="slack"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -25,7 +25,7 @@ When the user says "this site" or "this artifact", resolve it from the selected 
 
 ## Deliver or install
 
-When a user requests local installation and the host is missing, locate the trusted Relic installer tarball supplied by the user or distributed alongside this project. On Windows x64 with Node/npm, run `npx --offline --yes --package=./relic-desktop-setup-0.3.0.tgz relic-setup setup` from its folder, then continue the requested app install. If the archive is unavailable, ask where their copy is. Installing this skill alone in a hosted chat provides packaging only.
+When a user requests local installation and the host is missing, run `npx --yes --package=https://github.com/BiswasSekhar/Relic/releases/download/v0.4.0/relic-desktop-setup-0.4.0.tgz relic-setup setup` on Windows x64 with Node/npm, then continue the requested app install. Installing this skill alone in a hosted chat provides packaging only.
 
 - In a local Windows session, when the user requests installation, run the bundled helper using the Python interpreter available on that machine:
 
@@ -37,5 +37,7 @@ When a user requests local installation and the host is missing, locate the trus
 - In a hosted chat or cloud coding session, return the actual .relic file as a downloadable attachment. Tell the user to open the download on a Windows PC with Relic and click **Install as app**. Do the same when packaging alone was requested. For a chat without access to the source, request the HTML export or built static directory.
 
 ## Build the shared runtime
+
+For a dashboard that displays a scheduled Claude Code summary, use `--summary-feed` when packing. Fetch `/__relic/summary.json` in the app and let the user choose the producer's JSON file in the native menu. The Relic host reads the result. The user's task in Claude Code keeps control of the connector calls and schedule.
 
 Read [the host milestones and package contract](references/host.md), inspect the workspace, and implement the next requested milestone. Reuse existing host code and test with an actual package produced by the helper. Keep the skill distributable independently of the host.

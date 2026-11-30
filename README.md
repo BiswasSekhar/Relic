@@ -16,10 +16,10 @@ Inkplate is a small layer-based poster editor built with HTML, JavaScript, and c
 2. Run this in PowerShell. npm downloads the Windows installer from GitHub and runs it for your Windows account.
 
    ```powershell
-   npx --yes --package=https://github.com/BiswasSekhar/Relic/releases/download/v0.3.0/relic-desktop-setup-0.3.0.tgz relic-setup setup
+   npx --yes --package=https://github.com/BiswasSekhar/Relic/releases/download/v0.4.0/relic-desktop-setup-0.4.0.tgz relic-setup setup
    ```
 
-3. Download [Inkplate](https://github.com/BiswasSekhar/Relic/releases/download/v0.3.0/inkplate.relic), double-click it, and choose **Install as app**. Select **Orbital lines**, drag the artwork, and close the window. Open **Start → Relic Apps → Inkplate** to continue editing.
+3. Download [Inkplate](https://github.com/BiswasSekhar/Relic/releases/latest/download/inkplate.relic), double-click it, and choose **Install as app**. Select **Orbital lines**, drag the artwork, and close the window. Open **Start → Relic Apps → Inkplate** to continue editing.
 
 Setup registers the file opener for the current Windows user and installs the Relic skills for Claude Code and Codex. The editor’s assets ship inside the sample, so editing and export work offline.
 
@@ -46,7 +46,13 @@ Choose a stable lowercase app ID and write each build to a fresh output path out
 
 Use the [copy-paste setup and install prompt](INSTALL-PROMPT.md) to let a local agent set up Relic from the GitHub release, package the current app, and verify its Start menu entry.
 
-With the project open locally, ask Claude Code `/relic Make this site an app` or ask Codex `$relic Make this site an app`. In a hosted chat that supports custom skills and Python execution, upload the [portable skill](https://github.com/BiswasSekhar/Relic/releases/download/v0.3.0/relic-skill.zip) and supply the exported app files. Ask for the finished `.relic` file, then open the download on Windows.
+With the project open locally, ask Claude Code `/relic Make this site an app` or ask Codex `$relic Make this site an app`. In a hosted chat that supports custom skills and Python execution, upload the [portable skill](https://github.com/BiswasSekhar/Relic/releases/latest/download/relic-skill.zip) and supply the exported app files. Ask for the finished `.relic` file, then open the download on Windows.
+
+## Show scheduled Claude Code results
+
+Download [Team Brief](https://github.com/BiswasSekhar/Relic/releases/download/v0.4.0/team-brief.relic), open it, and choose **Connect summary file…** in the Relic menu. To try it with sample data, download [sample-summary.json](examples/team-brief/sample-summary.json) and select it. Team Brief checks the file every three seconds while open and shows the last successful update time.
+
+For live data, set up a local hourly task in Claude Code using your authorized Slack and GitHub tools. Use the [task prompt and file format](examples/team-brief/README.md), run the task once, then connect its output file in Relic. Claude Code runs the job and keeps its connector permissions. Relic displays the saved results.
 
 ## Runtime and updates
 

@@ -66,6 +66,8 @@ def pack(args):
         raise ValueError("Choose an output ending in .relic outside the input.")
     files = collect(source)
     manifest = {"formatVersion": 1, "id": args.id, "name": args.name.strip(), "entry": "web/index.html"}
+    if args.summary_feed:
+        manifest["summaryFeed"] = True
     icon = args.icon
     if icon is None and source.is_dir():
         icon = next((source / n for n in ("icon.png", "favicon.png") if (source / n).is_file()), None)
@@ -119,6 +121,7 @@ if __name__ == "__main__":
     parser.add_argument("--id", required=True)
     parser.add_argument("--name", required=True)
     parser.add_argument("--icon", type=Path, help="Square PNG logo, 16–256 pixels")
+    parser.add_argument("--summary-feed", action="store_true", help="Enable user-selected JSON summary files")
     try:
         pack(parser.parse_args())
     except (OSError, ValueError, zipfile.LargeZipFile) as exc:

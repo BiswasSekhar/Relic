@@ -22,6 +22,7 @@ cargo build --release --locked --manifest-path host/Cargo.toml
 | Offline editor | `python tests/inkplate_smoke.py` | Uses headless Edge, Playwright, and Pillow to verify editing, persistence, and PNG export with networking disabled. Install the Python dependencies with `python -m pip install playwright pillow`. |
 | Windows update | `.\tests\windows-update.ps1` | Creates and removes temporary apps. Checks updates and saved data in the real host. Supply `-LegacyExecutable <earlier-host>` to exercise migration. |
 | Windows install | `.\tests\windows-install.ps1` | Run in a test account with Relic registered and Inkplate available for a first install. Exercises the native menu and Start shortcut, and leaves Inkplate installed. |
+| Windows summary feed | `.\tests\windows-summary.ps1` | Exercises the native picker, live reload, invalid reports, a relaunch, and disconnect in the release host. |
 
 ## Build the release downloads
 

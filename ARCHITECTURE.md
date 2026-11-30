@@ -119,13 +119,21 @@ An earlier host wrote shortcuts that pass the stored package path. They still op
 
 **Automation.** The GUI executable can return normally when a user declines an update. The Python installation helper checks the resulting Start entry before reporting success. Callers that need that guarantee should use the helper.
 
-## Proposed model connections and scheduled jobs
+## Local summary files
+
+An artifact can declare `"summaryFeed": true` in its manifest. The native Relic menu shows **Connect summary file…** and **Disconnect summary file** for these builds. The user selects one local JSON file. A grant under the app's data directory is keyed by the package's SHA-256, so a different build needs a new selection. The choice survives relaunches of the same build.
+
+The artifact fetches `GET /__relic/summary.json` on its own origin. The host accepts no path input from the artifact. It reopens the selected file on each request, validates it as JSON, caps it at 1 MiB, and marks the response `no-store`. The endpoint returns `404` before selection or after disconnect, and `422` when it cannot read a valid summary. The file path is kept in the host. [Summary reader](host/src/summary.rs) · [Team Brief example](examples/team-brief/README.md)
+
+Claude Code can generate the file from connectors that the user authorized there and run the task on its own desktop schedule. This uses the same interface as any other local producer that writes JSON.
+
+## Proposed model connections and host-managed jobs
 
 A Relic app that only needs a model response would send a structured request to the host. The host would ask the user to connect a provider in a native Relic panel, store the credential with the operating system, and grant that app permission to call the provider. One first use case is a tool that summarizes text the user submits. The app would receive the result and status. Provider credentials would stay in the host.
 
 A task that needs to inspect or edit a project would use a coding-agent integration. Codex offers the SDK and app server for this. Relic could open a session in a user-selected folder and keep Codex's authentication and approval flow. For Claude, public Relic apps can use an Anthropic API key or a supported cloud provider. Embedding the official Claude Code client with subscription sign-in is a separate integration governed by Anthropic's terms. A Claude-hosted artifact does not bring its model or connector permissions across when exported. [Codex SDK](https://learn.chatgpt.com/docs/codex-sdk) · [Codex authentication](https://learn.chatgpt.com/docs/auth) · [Anthropic authentication terms](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use)
 
-A scheduled task would be a user-approved job with a provider, a fixed action, its allowed inputs, a schedule, and an output location. A host-owned runner could use Windows Task Scheduler to start even when the Relic window is closed. Local execution depends on the PC being available. A cloud schedule would need its own hosted runtime and supported automation credentials. The first implementation can reuse the same job for **Run now** and scheduled runs, keep a run history, and allow the user to pause it from Relic. The current host runs packaged web content and has no model or scheduling bridge.
+A host-managed task would be a user-approved job with a provider, a fixed action, its allowed inputs, a schedule, and an output location. A future runner could use Windows Task Scheduler to start even when the Relic window is closed, subject to the PC being available. That work is separate from reading a summary produced by Claude Code.
 
 ## Extension points and verification
 

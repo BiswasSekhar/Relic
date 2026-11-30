@@ -27,7 +27,7 @@ class LimitTests(unittest.TestCase):
         self.output = Path(temp.name) / "app.relic"
 
     def pack(self, name="Notes"):
-        args = SimpleNamespace(source=self.source, output=self.output, id="notes", name=name, icon=None)
+        args = SimpleNamespace(source=self.source, output=self.output, id="notes", name=name, icon=None, summary_feed=False)
         with redirect_stdout(io.StringIO()):
             packer.pack(args)
 

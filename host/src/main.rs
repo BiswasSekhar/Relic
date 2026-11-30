@@ -15,6 +15,8 @@ use tauri::{http::Response, webview::NewWindowResponse, WebviewUrl, WebviewWindo
 mod icon;
 #[cfg(windows)]
 mod install;
+#[cfg(windows)]
+mod summary;
 
 const MAX_BYTES: u64 = 128 * 1024 * 1024;
 
@@ -38,6 +40,8 @@ struct Manifest {
     name: String,
     entry: String,
     icon: Option<String>,
+    #[serde(default)]
+    summary_feed: bool,
 }
 
 struct Package {
@@ -45,6 +49,7 @@ struct Package {
     scheme: String,
     assets: HashMap<String, Vec<u8>>,
     installation: InstallSource,
+    summary_feed: bool,
 }
 
 struct InstallSource {
@@ -147,6 +152,7 @@ fn load(path: &Path) -> Result<Package, Box<dyn Error>> {
         title: manifest.name,
         scheme: digest_scheme(&digest),
         assets,
+        summary_feed: manifest.summary_feed,
         installation: InstallSource {
             id: manifest.id,
             digest,
@@ -193,11 +199,24 @@ fn open(package: Package) -> Result<(), Box<dyn Error>> {
         scheme,
         assets,
         installation,
+        summary_feed,
     } = package;
     let origin = format!("http://{scheme}.localhost");
     let url = format!("{origin}/index.html").parse()?;
     #[cfg(windows)]
     let window_scheme = scheme.clone();
+    #[cfg(windows)]
+    let (summary, menu_summary) = {
+        let summary = summary_feed
+            .then(|| install::Location::for_id(&installation.id))
+            .transpose()?
+            .map(|location| {
+                std::sync::Arc::new(summary::Summary::new(
+                    location.summary_grant(&installation.digest),
+                ))
+            });
+        (summary.clone(), summary)
+    };
     tauri::Builder::default()
         .register_uri_scheme_protocol(scheme, move |_, request| {
             let path = percent_decode_str(request.uri().path()).decode_utf8_lossy();
@@ -212,6 +231,16 @@ fn open(package: Package) -> Result<(), Box<dyn Error>> {
                 .header("Cache-Control", "no-store")
                 .header("X-Content-Type-Options", "nosniff")
                 .header("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'");
+            #[cfg(windows)]
+            if let Some(feed) = summary.as_ref().filter(|_| path == summary::ROUTE) {
+                if request.method() != tauri::http::Method::GET || request.uri().query().is_some() {
+                    return response.status(400).body(Vec::new()).unwrap();
+                }
+                return match feed.response() {
+                    Ok(bytes) => response.header("Content-Type", "application/json").body(bytes).unwrap(),
+                    Err(status) => response.status(status).body(Vec::new()).unwrap(),
+                };
+            }
             match route(&assets, &path, navigation) {
                 Route::File(key) => response.header("Content-Type", mime_guess::from_path(key).first_or_octet_stream().as_ref())
                     .body(assets[key].clone()).unwrap(),
@@ -234,7 +263,7 @@ fn open(package: Package) -> Result<(), Box<dyn Error>> {
                 .on_navigation(move |target| target.origin().ascii_serialization() == origin)
                 .on_new_window(|_, _| NewWindowResponse::Deny);
             #[cfg(windows)]
-            let window = install::with_action(app, window, installation, window_scheme)?;
+            let window = install::with_action(app, window, installation, window_scheme, menu_summary)?;
             window.build()?;
             Ok(())
         })

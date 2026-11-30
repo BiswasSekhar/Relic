@@ -4,6 +4,8 @@
 
 A `.relic` file is a ZIP containing UTF-8 `relic.json` and public web assets rooted at `web/`. Read the manifest fields `formatVersion` (integer 1), `id` (a lowercase letter followed by lowercase letters, digits or hyphens, 1–64 characters total), `name` (display text), and `entry` (fixed to `web/index.html`). A stable ID identifies the app across user-approved updates. An ID or checksum alone conveys no publisher trust. Packages contain no native permission grants.
 
+An optional `summaryFeed: true` enables the native file picker for one user-selected local JSON file. This grants read access to the exact build and exposes the report at `/__relic/summary.json`. Use `--summary-feed` when packaging apps that use this endpoint.
+
 ## First working release
 
 Windows packages can also declare an optional `icon` field containing a bundled `web/…` path to a square 16–256 px PNG. The Windows host converts it to a shortcut icon, applies it to the native window and groups app windows by the stable app ID. Without artwork, the host creates a solid tile using the first letter of the app name when it is A–Z, or the first letter of its package ID.
