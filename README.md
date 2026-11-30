@@ -42,13 +42,20 @@ Open the resulting file to preview it. To install from the command line and veri
 
 Choose a stable lowercase app ID and write each build to a fresh output path outside the input folder. Include a square 16–256 px `icon.png` or `favicon.png`, or supply `--icon`. Relic generates an initial-based icon when the build has no artwork.
 
-### Use a coding agent
+### Use Relic in Claude and ChatGPT
 
-For an existing build, use `/relic install ./my-app.relic` in Claude Code or `$relic install ./dist` in Codex. Relic can also install a finished package directly from its Windows window. The install step starts after the app has been built. A source build, first-time setup, or an update approval can add time.
+The Windows setup command installs the host and both local skills for the current Windows user. Start a fresh session in any local project. For the agent workflows, have Python 3 available.
 
-Use the [copy-paste setup and install prompt](INSTALL-PROMPT.md) to let a local agent set up Relic from the GitHub release, package the current app, and verify its Start menu entry.
+| Where you work | How to use Relic |
+| --- | --- |
+| Local Claude Code | Use `/relic install ./dist` or `/relic install ./my-app.relic`. The skill installs into Windows Start. [Claude Code skills](https://code.claude.com/docs/en/skills) |
+| Local Codex | Use `$relic install ./dist` or point the skill at a `.relic` file. The skill installs into Windows Start. [Codex skills](https://learn.chatgpt.com/docs/build-skills) |
+| Hosted Claude chat | Upload the Relic skill ZIP under **Customize → Skills**. Give Claude an accessible export and ask for a downloadable `.relic` file. [Claude custom skills](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) |
+| Hosted ChatGPT | In a workspace that supports skill uploads, open **Plugins → Skills → Add → Upload from your computer**. Upload the Relic skill ZIP, supply the export, and ask for a downloadable `.relic` file. [ChatGPT skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) |
 
-With the project open locally, ask Claude Code `/relic Make this site an app` or ask Codex `$relic Make this site an app`. In a hosted chat that supports custom skills and Python execution, upload the [portable skill](https://github.com/BiswasSekhar/Relic/releases/latest/download/relic-skill.zip) and supply the exported app files. Ask for the finished `.relic` file, then open the download on Windows.
+Hosted chats use a separate [portable skill ZIP](https://github.com/BiswasSekhar/Relic/releases/latest/download/relic-skill.zip) and need code execution to package the export. Open the resulting file in Relic on Windows and click **Install as app**.
+
+For a finished build, the skill goes straight to packaging or installation. A source build, first-time setup, or an update approval can add time. Use the [copy-paste setup and install prompt](INSTALL-PROMPT.md) to have a local agent set up Relic, package the current app, and verify its Start entry.
 
 ## Show scheduled Claude Code results
 
