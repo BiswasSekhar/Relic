@@ -1,6 +1,6 @@
 {
   "name": "relic-desktop-setup",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "license": "MIT",
   "description": "Install the Windows Relic host and Claude Code and Codex skills",

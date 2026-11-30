@@ -5,9 +5,23 @@ description: Package a built web app as a downloadable .relic file or install it
 
 # Relic
 
+## Install a build that already exists
+
+For `/relic install <path>` or a request to install a finished app, use this fast path first. An explicit path selects the input. With no path, use a single clearly identified build or attachment. If the input is ambiguous, ask for its path.
+
+- **Existing `.relic` file:** in local Windows, run `python "<skill directory>/scripts/install.py" "<package>"` and report the verified Start entry.
+- **Standalone HTML or a built folder with `index.html`:** run `pack.py` once with a stable app ID and display name, then `install.py`. Use a fresh output path outside the build folder. The packager can pick up the build's bundled logo. Relic supplies an initial if the build has no logo.
+- **Hosted session or macOS/Linux:** return the existing or newly packaged `.relic` file. The current desktop host installs on Windows x64.
+
+The packager and host validate the input. On this path, skip source builds, dependency installs, artwork generation, browser tests, and repository-wide inspection unless the user asks for them or the supplied input fails validation. Run Relic setup only if its host executable is missing. If Windows asks to approve replacement of an installed build, tell the user which dialog needs their choice.
+
+## Build or adapt an app
+
 Follow the user's intent. "Build Relic" means develop the shared Tauri runtime in their workspace. "Make this a Relic app" means work on the supplied app. If they describe a new app, build its web UI first. Preserve an existing app's behavior and source.
 
 When the user says "this site" or "this artifact", resolve it from the selected file, attachment, open project, or explicitly named build. If there is only one matching build, use it. If you cannot access the files behind a hosted preview or several builds match, ask for the specific export or path. "Make this an app" in a local Windows session normally means package and install it. In a hosted session it means return the package as a download. Skip the build step when static output is already available.
+
+If the artifact uses a hosted runtime, first look for its existing export. If an export still needs adaptation, reuse its page and data and change only the runtime-dependent parts. Bundle the assets it actually needs. After an adaptation, use one quick check of startup and the main interaction if a preview is available. Start a localhost server, capture screenshots, or compare against a reference design only when needed to diagnose a problem or when the user requests that review. Once the files are ready, package and install them. Report conversion effort separately from installation, and describe any data copied as a snapshot.
 
 ## Package an app
 
@@ -21,11 +35,11 @@ When the user says "this site" or "this artifact", resolve it from the selected 
 
    Choose a stable lowercase ID and reuse it for updates. Write to a fresh output path outside the input. The helper uses only the standard library. It accepts one HTML file as a standalone app, or includes the public assets in a built directory. It does not compile JSX or infer missing dependencies. It refuses builds over 8,191 web files or 128 MiB. An app with browser routing needs asset URLs that start with `/`; the host serves the root entry page for page loads of routes that have no file.
 
-4. Use the app's existing logo or a simple mark based on the app's purpose and colors. If you design a logo as SVG, rasterize it to a square PNG before packaging. A PNG is optional: the host can immediately make a solid tile with the app's first letter. The packager picks up icon.png or favicon.png in the build root, or accepts `--icon "<square PNG>"` (16–256 px). For an existing .relic file, skip packing. Verify archive integrity and exercise the app's main interaction when possible. Test with networking disabled before claiming offline support.
+4. Reuse the app's logo when available. The packager picks up icon.png or favicon.png in the build root, or accepts `--icon "<square PNG>"` (16–256 px). Relic supplies an initial if the build has no logo. For an existing .relic file, skip packing. Test with networking disabled before claiming offline support.
 
 ## Deliver or install
 
-When a user requests local installation and the host is missing, run `npx --yes --package=https://github.com/BiswasSekhar/Relic/releases/download/v0.4.0/relic-desktop-setup-0.4.0.tgz relic-setup setup` on Windows x64 with Node/npm, then continue the requested app install. Installing this skill alone in a hosted chat provides packaging only.
+When a user requests local installation and the host is missing, run `npx --yes --package=https://github.com/BiswasSekhar/Relic/releases/download/v0.4.1/relic-desktop-setup-0.4.1.tgz relic-setup setup` on Windows x64 with Node/npm, then continue the requested app install. Installing this skill alone in a hosted chat provides packaging only.
 
 - In a local Windows session, when the user requests installation, run the bundled helper using the Python interpreter available on that machine:
 
