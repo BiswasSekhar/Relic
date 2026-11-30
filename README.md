@@ -2,9 +2,17 @@
 
 # Relic
 
-**Turn a static web app into a Windows app you can launch from Start.** Relic packages HTML, JavaScript, images, and styles into a single `.relic` file. Install the shared host once. Each app then opens in its own window with its own icon and saved data.
+**Turn a static web app into a desktop app.** Relic packages HTML, JavaScript, images, and styles into a single `.relic` file. Install the shared host once. Each app then opens in its own window with its own icon and saved data.
 
 [Download Relic for Windows x64](https://github.com/BiswasSekhar/Relic/releases/latest) · [Package format and architecture](ARCHITECTURE.md) · [Contributor guide](CONTRIBUTING.md)
+
+On macOS 14 or later (Intel or Apple Silicon), install the universal Mac preview and both agent skills with one Terminal command:
+
+```sh
+curl -fsSL https://github.com/BiswasSekhar/Relic/releases/download/v0.5.0-macos-preview/install-macos.sh | /bin/bash
+```
+
+See [Mac setup and preview limitations](MACOS.md#one-command-github-installation). The existing Windows release and setup below remain available.
 
 ## Try it with Inkplate
 

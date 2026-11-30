@@ -16,3 +16,17 @@ If this is a hosted chat without access to my Windows PC, package the export and
 ```
 
 After setup you can use `/relic Make this an app` in Claude Code or `$relic Make this an app` in Codex. If you open a package directly, the **Install as app** action is in Relic's native window.
+
+## macOS
+
+Open the project in local Claude Code or Codex on a Mac and use this prompt:
+
+```text
+Use Relic to install this app on my Mac. Reuse the existing .relic file, HTML export, or static build. Keep its name and artwork, and use a stable app ID for updates.
+
+Look for Relic.app in ~/Applications or /Applications. If it is missing, run `curl -fsSL https://github.com/BiswasSekhar/Relic/releases/download/v0.5.0-macos-preview/install-macos.sh | /bin/bash`. If the download fails, follow MACOS.md in the Relic repository to build the Intel host first, verify it on this Mac, then build and locally sign a universal app and DMG. Install Relic.app for my account and run python3 host/install-macos.py to register Finder opening and install the Claude Code and Codex skills. Do not use the Windows npm setup on Mac.
+
+Read the installed Relic skill, package the public build files if needed, and run its scripts/install.py with python3. Verify the exact build and the launcher under ~/Applications/Relic Apps. Open it from Finder and confirm saved data survives relaunch. Leave any replacement decision to me and tell me the exact native dialog that requires my choice. Report the launcher and .relic paths.
+
+If this is a hosted session without local Mac access, return a downloadable .relic file. Explain any backend, model, or connector dependency. Claude Code owns its scheduled jobs and connector permissions; Relic can display a JSON result selected through its native summary-file picker.
+```

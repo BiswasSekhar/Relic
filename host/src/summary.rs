@@ -1,18 +1,26 @@
 //! A build-scoped, read-only grant to one JSON summary selected in the native window.
 
+#[cfg(target_os = "macos")]
+use std::os::unix::fs::OpenOptionsExt;
 use std::{
     error::Error,
     fs::{self, File, OpenOptions},
     io::{self, Read, Write},
+    path::{Path, PathBuf},
+};
+#[cfg(windows)]
+use std::{
     os::windows::fs::{MetadataExt, OpenOptionsExt},
-    path::{Component, Path, PathBuf, Prefix},
+    path::{Component, Prefix},
 };
 use tauri::http::StatusCode;
 
 pub const ROUTE: &str = "/__relic/summary.json";
 const MAX_REPORT_BYTES: u64 = 1024 * 1024;
 const MAX_GRANT_BYTES: u64 = 256 * 1024;
+#[cfg(windows)]
 const OPEN_REPARSE_POINT: u32 = 0x0020_0000;
+#[cfg(windows)]
 const ATTRIBUTE_REPARSE_POINT: u32 = 0x0400;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
@@ -27,10 +35,13 @@ impl Summary {
     }
 
     fn local_json(path: &Path) -> bool {
-        matches!(
-            path.components().next(),
-            Some(Component::Prefix(prefix)) if matches!(prefix.kind(), Prefix::Disk(_) | Prefix::VerbatimDisk(_))
-        ) && path.is_absolute()
+        #[cfg(windows)]
+        let local = matches!(path.components().next(),
+            Some(Component::Prefix(prefix)) if matches!(prefix.kind(), Prefix::Disk(_) | Prefix::VerbatimDisk(_)));
+        #[cfg(target_os = "macos")]
+        let local = path.is_absolute();
+        local
+            && path.is_absolute()
             && path
                 .extension()
                 .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))
@@ -40,12 +51,19 @@ impl Summary {
         if !Self::local_json(path) || path.canonicalize()? != path {
             return Err("Choose a local JSON file.".into());
         }
-        let file = OpenOptions::new()
-            .read(true)
-            .custom_flags(OPEN_REPARSE_POINT)
-            .open(path)?;
+        let mut options = OpenOptions::new();
+        options.read(true);
+        #[cfg(windows)]
+        options.custom_flags(OPEN_REPARSE_POINT);
+        #[cfg(target_os = "macos")]
+        options.custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
+        let file = options.open(path)?;
         let metadata = file.metadata()?;
-        if !metadata.is_file() || metadata.file_attributes() & ATTRIBUTE_REPARSE_POINT != 0 {
+        #[cfg(windows)]
+        let reparse = metadata.file_attributes() & ATTRIBUTE_REPARSE_POINT != 0;
+        #[cfg(target_os = "macos")]
+        let reparse = false;
+        if !metadata.is_file() || reparse {
             return Err("Choose a regular JSON file.".into());
         }
         let mut bytes = Vec::new();
@@ -118,6 +136,26 @@ mod tests {
         assert_eq!(summary.response(), Err(StatusCode::UNPROCESSABLE_ENTITY));
         summary.disconnect().unwrap();
         assert_eq!(summary.response(), Err(StatusCode::NOT_FOUND));
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn atomic_replacement_refreshes_and_symlinks_are_not_followed() {
+        use std::os::unix::fs::symlink;
+        let dir = tempfile::tempdir().unwrap();
+        let report = dir.path().join("report.json");
+        let replacement = dir.path().join("next.json");
+        let summary = Summary::new(dir.path().join("grant.json"));
+        fs::write(&report, b"{\"run\":1}").unwrap();
+        summary.choose(&report).unwrap();
+        fs::write(&replacement, b"{\"run\":2}").unwrap();
+        fs::rename(&replacement, &report).unwrap();
+        assert_eq!(summary.response().unwrap(), b"{\"run\":2}");
+        fs::rename(&report, &replacement).unwrap();
+        symlink(&replacement, &report).unwrap();
+        assert_eq!(summary.response(), Err(StatusCode::UNPROCESSABLE_ENTITY));
+        let other_build = Summary::new(dir.path().join("other-build.json"));
+        assert_eq!(other_build.response(), Err(StatusCode::NOT_FOUND));
     }
 
     #[test]

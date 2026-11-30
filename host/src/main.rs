@@ -6,17 +6,22 @@ use sha2::{Digest, Sha256};
 use std::{
     collections::{HashMap, HashSet},
     error::Error,
-    ffi::OsStr,
     fs::File,
     io::{Cursor, Read},
-    path::{Path, PathBuf},
+    path::Path,
 };
+#[cfg(not(target_os = "macos"))]
+use std::{ffi::OsStr, path::PathBuf};
 use tauri::{http::Response, webview::NewWindowResponse, WebviewUrl, WebviewWindowBuilder};
 mod icon;
 #[cfg(windows)]
 mod install;
-#[cfg(windows)]
+#[cfg(target_os = "macos")]
+mod macos;
+#[cfg(any(windows, target_os = "macos"))]
 mod summary;
+#[cfg(target_os = "macos")]
+use macos as install;
 
 const MAX_BYTES: u64 = 128 * 1024 * 1024;
 
@@ -193,6 +198,22 @@ fn route<'a>(assets: &'a HashMap<String, Vec<u8>>, path: &str, navigation: bool)
     }
 }
 
+// Custom schemes have opaque URL origins. Compare the actual scheme, host and port;
+// comparing origin().ascii_serialization() would accept every opaque origin ("null").
+fn same_origin(target: &tauri::Url, origin: &str) -> bool {
+    let expected = tauri::Url::parse(origin).expect("host-created package origin");
+    target.scheme() == expected.scheme()
+        && target.host_str() == expected.host_str()
+        && target.port_or_known_default() == expected.port_or_known_default()
+        && target.username().is_empty()
+        && target.password().is_none()
+}
+
+#[cfg(target_os = "macos")]
+fn main() {
+    report("Relic", macos::main());
+}
+
 fn open(package: Package) -> Result<(), Box<dyn Error>> {
     let Package {
         title,
@@ -201,11 +222,14 @@ fn open(package: Package) -> Result<(), Box<dyn Error>> {
         installation,
         summary_feed,
     } = package;
+    #[cfg(not(target_os = "macos"))]
     let origin = format!("http://{scheme}.localhost");
+    #[cfg(target_os = "macos")]
+    let origin = format!("{scheme}://localhost");
     let url = format!("{origin}/index.html").parse()?;
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "macos"))]
     let window_scheme = scheme.clone();
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "macos"))]
     let (summary, menu_summary) = {
         let summary = summary_feed
             .then(|| install::Location::for_id(&installation.id))
@@ -231,7 +255,7 @@ fn open(package: Package) -> Result<(), Box<dyn Error>> {
                 .header("Cache-Control", "no-store")
                 .header("X-Content-Type-Options", "nosniff")
                 .header("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'");
-            #[cfg(windows)]
+            #[cfg(any(windows, target_os = "macos"))]
             if let Some(feed) = summary.as_ref().filter(|_| path == summary::ROUTE) {
                 if request.method() != tauri::http::Method::GET || request.uri().query().is_some() {
                     return response.status(400).body(Vec::new()).unwrap();
@@ -253,6 +277,8 @@ fn open(package: Package) -> Result<(), Box<dyn Error>> {
             }
         })
         .setup(move |app| {
+            #[cfg(target_os = "macos")]
+            { use tauri::Manager; app.manage(macos::ArtifactTitle(title.clone())); }
             #[cfg(windows)]
             install::set_process_identity(&installation.id)?;
             let window = WebviewWindowBuilder::new(app, "package", WebviewUrl::External(url))
@@ -260,17 +286,26 @@ fn open(package: Package) -> Result<(), Box<dyn Error>> {
                 .title(&title)
                 .inner_size(1120.0, 780.0)
                 .initialization_script(RELEASE_SERVICE_WORKERS)
-                .on_navigation(move |target| target.origin().ascii_serialization() == origin)
+                .on_navigation(move |target| same_origin(target, &origin))
                 .on_new_window(|_, _| NewWindowResponse::Deny);
-            #[cfg(windows)]
+            #[cfg(target_os = "macos")]
+            let window = window.data_store_identifier(macos::storage_id(&window_scheme));
+            #[cfg(any(windows, target_os = "macos"))]
             let window = install::with_action(app, window, installation, window_scheme, menu_summary)?;
             window.build()?;
             Ok(())
         })
-        .run(tauri::generate_context!())?;
+        .build(tauri::generate_context!())?
+        .run(|app, event| {
+            #[cfg(target_os = "macos")]
+            macos::file_event(app, event);
+            #[cfg(not(target_os = "macos"))]
+            let _ = (app, event);
+        });
     Ok(())
 }
 
+#[cfg(not(target_os = "macos"))]
 fn open_file(path: &Path) -> Result<(), Box<dyn Error>> {
     #[allow(unused_mut)]
     let mut package = load(path)?;
@@ -316,6 +351,7 @@ fn report(subject: &str, result: Result<(), Box<dyn Error>>) {
     }
 }
 
+#[cfg(not(target_os = "macos"))]
 fn main() {
     let mut args = std::env::args_os().skip(1);
     let mut first = args.next();
@@ -394,7 +430,6 @@ mod tests {
         assert_eq!(route(&assets, "/lost.html", true), Route::Missing);
     }
 
-    #[cfg(windows)]
     mod packages {
         use super::*;
         use std::io::Write;

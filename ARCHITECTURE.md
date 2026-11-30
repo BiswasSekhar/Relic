@@ -1,5 +1,7 @@
 # Relic architecture
 
+The macOS implementation uses the same package format and trust boundary with WKWebView, Finder document events, per-user artifact app bundles, and persistent WKWebsiteDataStore identities. See [macOS runtime, storage, and verification](MACOS.md#runtime-and-storage). The Windows architecture and installation paths are described below.
+
 Relic installs one Windows host executable and stores each app as a package of static web assets. Opening three artifacts launches three instances of the shared executable. Each instance owns a native window and serves one package to WebView2. Closing one app leaves the others running. The editor that created the artifact has no role in this path.
 
 ## From source to Start

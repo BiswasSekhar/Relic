@@ -97,6 +97,30 @@ impl Icon {
         }
     }
 
+    #[cfg(target_os = "macos")]
+    pub fn icns(&self) -> Result<Vec<u8>, Box<dyn Error>> {
+        // ic08 is a 256px PNG. Upscale fallback artwork without platform tools.
+        let mut pixels = Vec::with_capacity(256 * 256 * 4);
+        for y in 0..256 {
+            for x in 0..256 {
+                let at = ((y * self.size / 256 * self.size + x * self.size / 256) * 4) as usize;
+                pixels.extend_from_slice(&self.rgba[at..at + 4]);
+            }
+        }
+        let mut png = Vec::new();
+        let mut encoder = Encoder::new(&mut png, 256, 256);
+        encoder.set_color(ColorType::Rgba);
+        encoder.set_depth(BitDepth::Eight);
+        encoder.write_header()?.write_image_data(&pixels)?;
+        let mut result = b"icns".to_vec();
+        result.extend_from_slice(&((png.len() + 16) as u32).to_be_bytes());
+        result.extend_from_slice(b"ic08");
+        result.extend_from_slice(&((png.len() + 8) as u32).to_be_bytes());
+        result.extend(png);
+        Ok(result)
+    }
+
+    #[cfg(windows)]
     pub fn ico(&self) -> Result<Vec<u8>, Box<dyn Error>> {
         let mut png = Vec::new();
         let mut encoder = Encoder::new(&mut png, self.size, self.size);
