@@ -71,3 +71,17 @@ The native shell setup requires no Python, Node, Rust, Homebrew, or source check
 `python3 -B tests/test_macos_installer.py --release dist/macos-release-v0.5.0-macos-preview` passed all five integration tests using a loopback release server and temporary install roots. The tests cover stock-PATH install, reinstall backups, preservation of installed artifact data, invalid checksums, unsafe archive paths, symlinks, and staging failures. A separate literal `curl … | bash` test on this account, with only the release URL redirected to the local fixture, passed default installation, actual skill replacement, Launch Services registration, and opening Relic. Existing copies were retained in the printed backup directory. The final canonical skill validator, five packager tests, and shell syntax checks passed.
 
 The candidate release is a development prerelease because Apple Silicon runtime verification and Developer ID/notarization remain outstanding. See [MACOS-RELEASE-NOTES.md](MACOS-RELEASE-NOTES.md) for the concrete proposed release and command.
+
+## Published GitHub bootstrap verification
+
+After explicit user approval, pushed `macos/universal` and published the development prerelease [v0.5.0-macos-preview](https://github.com/BiswasSekhar/Relic/releases/tag/v0.5.0-macos-preview), targeting implementation commit `10b8a0f83a84769b92a5a0c5bcbc7fa713d21243`. All four uploaded asset digests matched the local release files. The latest stable release remained `v0.4.1` for Windows.
+
+Downloaded the bootstrap anonymously from the public release URL and confirmed its SHA-256 was `1ac249c5ad251dee02bf1fa1fa0e24e438d7769d7736b9e6ab64bafd5c89d4ff`. Ran the actual public command successfully:
+
+```sh
+curl -fsSL https://github.com/BiswasSekhar/Relic/releases/download/v0.5.0-macos-preview/install-macos.sh | /bin/bash
+```
+
+It exited successfully after verifying the downloaded payload, installing Relic and both global user skills, saving previous copies under `~/Library/Application Support/Relic/Backups/setup-20261201-024203-46337`, registering Finder opening, and invoking the installed app. Final signature verification passed and `lipo` again reported `x86_64 arm64`. Installed skill files matched the published canonical source. Inkplate and Team Brief installation records and content-addressed package digests remained unchanged.
+
+Published payload SHA-256: `8741f78f3972c3e35ffbc6c7a0763e533b6f06cf9e28f22f0e625ac301979c14`.

@@ -20,3 +20,5 @@ Release assets:
 - `Relic_0.1.0_universal.dmg`: verified universal disk image for manual installation.
 
 Local verification: five installer integration tests passed through a loopback GitHub-release fixture, including stock macOS PATH, reinstall backups, artifact-data preservation, checksum failure, path traversal rejection, symlink rejection, and failed-staging preservation. The literal `curl … | bash` flow also refreshed the app and both skills on the Intel account and registered/opened Relic. Fourteen host Rust tests and five packager tests passed during the universal-host implementation.
+
+The published GitHub `curl … | bash` command was also verified anonymously end to end on the Intel test Mac. It completed installation, backups, Finder registration, and launch; final signature, universal architecture, installed-skill, and preserved-artifact checks passed.
