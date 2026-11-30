@@ -2,6 +2,7 @@
 name = "relic-opener"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 
 [dependencies]
 tauri = "2.12.6"

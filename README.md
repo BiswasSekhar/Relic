@@ -75,4 +75,4 @@ To launch your development build, pass a package to `.\host\target\release\relic
 
 ## License
 
-The maintainer has not selected a project license.
+Relic is available under the [MIT License](LICENSE).
