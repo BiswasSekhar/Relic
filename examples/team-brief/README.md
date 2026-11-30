@@ -12,7 +12,7 @@ The same app build remembers the selection when reopened. Choose **Disconnect su
 
 ## Produce an hourly brief in Claude Code
 
-In Claude Code, open `/mcp` and confirm the Slack and GitHub tools you want are connected and allowed to read the intended sources. In Claude Desktop's **Code** tab, create a **local scheduled task** and choose **Hourly**. Use a folder the task can access on the same Windows PC as Relic. Fill in the channels, repositories, and absolute path below, then run the task once to create the file before selecting it in Relic.
+In Claude Code, open `/mcp` and confirm the Slack and GitHub tools you want are connected and allowed to read the intended sources. In Claude Desktop's **Code** tab, create a **local scheduled task** and choose **Hourly**. Use a folder the task can access on the same Windows PC or Mac as Relic. Fill in the channels, repositories, and absolute path below, then run the task once to create the file before selecting it in Relic.
 
 ```text
 Create a brief covering the last 60 minutes. Read only these GitHub repositories:
@@ -30,7 +30,7 @@ Write to a temporary file in the same directory first, then replace the result
 file so Relic can read a complete report. Keep the file under 1 MiB.
 ```
 
-Keep Claude Desktop running and the PC awake for the local schedule. Relic displays the latest file while its window is open. If a report becomes unreadable, Team Brief keeps displaying the last valid report from that window and shows the error in its status. [Claude Code connectors](https://code.claude.com/docs/en/mcp#use-mcp-servers-from-claudeai) · [Claude Code scheduled tasks](https://code.claude.com/docs/en/desktop-scheduled-tasks)
+Keep Claude Desktop running and the computer awake for the local schedule. Relic displays the latest file while its window is open. If a report becomes unreadable, Team Brief keeps displaying the last valid report from that window and shows the error in its status. [Claude Code connectors](https://code.claude.com/docs/en/mcp#use-mcp-servers-from-claudeai) · [Claude Code scheduled tasks](https://code.claude.com/docs/en/desktop-scheduled-tasks)
 
 ## Build or adapt the dashboard
 

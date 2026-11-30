@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Relic WKWebView checks</title>
+<style>body{font:20px system-ui;padding:36px;background:#eef3f5;color:#102838}li{margin:12px}button,a{font:inherit;padding:12px}pre{white-space:pre-wrap}</style>
+<h1>Relic WKWebView checks</h1><p id="build">Build one</p>
+<p id="storage"></p><button id="save">Save verification marker</button>
+<ul id="checks"></ul><a href="https://example.com">Try blocked external navigation</a>
+<pre id="errors"></pre><script>
+const tests = document.querySelector('#checks');
+function show(name, pass) { const row=document.createElement('li'); row.textContent=(pass?'PASS: ':'FAIL: ')+name;tests.append(row); }
+addEventListener('error', e => document.querySelector('#errors').textContent += e.message+'\n');
+function storage() { document.querySelector('#storage').textContent = 'Saved marker: ' + (localStorage.getItem('relic-mac-marker') || 'none'); }
+document.querySelector('#save').onclick=()=>{localStorage.setItem('relic-mac-marker','Intel persistence verified');storage();};
+(async()=>{
+try {
+ storage(); show('persistent localStorage accessible', true);
+ const data=await fetch('./probe/data.json').then(r=>r.json()); show('relative same-origin JSON fetch', data.answer===42);
+ const response=await fetch('/probe/data.json'); show('root same-origin fetch and no-store',response.ok && response.headers.get('cache-control')==='no-store');
+ show('missing assets return 404', (await fetch('/missing.json')).status===404);
+ const folder=await fetch('/probe/').then(r=>r.text());show('folder index and relative assets', folder.includes('folder-index'));
+ try {await fetch('https://example.com');show('CSP blocks external fetch',false);} catch {show('CSP blocks external fetch',true);}
+ show('native custom scheme', location.protocol.startsWith('relic-'));
+} catch(e) {document.querySelector('#errors').textContent=e.stack;show('suite completed',false);}
+})();
+</script>

@@ -1,4 +1,4 @@
-"""Install through the local Relic host and verify the Start menu target."""
+"""Install through the local Relic host and verify its Start entry or Finder launcher."""
 
 import argparse
 import hashlib
@@ -11,9 +11,46 @@ import sys
 import zipfile
 
 
+def install_macos(package):
+    """Select and verify the exact build through the installed macOS host."""
+    candidates = [Path.home() / "Applications/Relic.app", Path("/Applications/Relic.app")]
+    host = next((p / "Contents/MacOS/relic-opener" for p in candidates
+                 if (p / "Contents/MacOS/relic-opener").is_file()), None)
+    if host is None:
+        raise ValueError("Install Relic.app in ~/Applications or /Applications first. See MACOS.md in the source repository.")
+    with zipfile.ZipFile(package) as archive:
+        entry = archive.getinfo("relic.json")
+        if entry.file_size > 65536:
+            raise ValueError("Invalid Relic manifest size.")
+        manifest = json.loads(archive.read(entry))
+    app_id = manifest["id"]
+    if not isinstance(app_id, str) or not re.fullmatch(r"[a-z][a-z0-9-]{0,63}", app_id):
+        raise ValueError("Invalid Relic app ID.")
+    digest = hashlib.sha256(package.read_bytes()).hexdigest()
+    subprocess.run([str(host), "--install", str(package)], check=True)
+    versions = Path.home() / "Library/Application Support/Relic/Apps" / ("app-" + app_id)
+    record = json.loads((versions / "app.json").read_text())
+    expected = versions / (digest + ".relic")
+    launcher = Path(record.get("launcher", ""))
+    if (record.get("current") != digest or not expected.is_file()
+            or hashlib.sha256(expected.read_bytes()).hexdigest() != digest
+            or launcher.parent != Path.home() / "Applications/Relic Apps"):
+        raise ValueError("This build is not installed. An update may have been declined.")
+    import plistlib
+    info = plistlib.loads((launcher / "Contents/Info.plist").read_bytes())
+    config = json.loads((launcher / "Contents/Resources/launcher.json").read_text())
+    if (info.get("CFBundleIdentifier") != "app.relic.artifact." + app_id
+            or config != {"id": app_id, "package": None}):
+        raise ValueError("The installed launcher does not select this app.")
+    subprocess.run(["/usr/bin/codesign", "--verify", "--deep", "--strict", str(launcher)], check=True)
+    print(f"Verified Finder launcher: {launcher}")
+
+
 def install(package):
+    if sys.platform == "darwin":
+        return install_macos(package)
     if sys.platform != "win32":
-        raise ValueError("Desktop installation requires a local Windows session. Deliver the .relic download here.")
+        raise ValueError("Desktop installation requires local Windows or macOS. Deliver the .relic download here.")
     local = Path(os.environ["LOCALAPPDATA"])
     host = local / "Programs" / "Relic" / "Relic.exe"
     if not host.is_file():
