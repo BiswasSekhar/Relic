@@ -1,0 +1,14 @@
+{
+  "name": "relic-desktop-setup",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Install the Windows Relic host and Claude Code and Codex skills",
+  "bin": { "relic-setup": "bin/setup.cjs" },
+  "files": ["bin/setup.cjs", "bin/relic-opener.exe", "host/install-windows.ps1", "skills/relic"],
+  "scripts": {
+    "prepack": "node -e \"require('node:fs').copyFileSync('host/target/release/relic-opener.exe','bin/relic-opener.exe')\""
+  },
+  "engines": { "node": ">=18" },
+  "os": ["win32"],
+  "cpu": ["x64"]
+}

@@ -1,0 +1,17 @@
+/host/target/
+/host/gen/
+/bin/*.exe
+/dist/
+*.tgz
+*.zip
+*.relic
+node_modules/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.pfx
+*.pem
+*.key
+.DS_Store
+Thumbs.db

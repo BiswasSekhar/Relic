@@ -1,0 +1,8 @@
+{
+  "productName": "Relic",
+  "version": "0.1.0",
+  "identifier": "app.relic.opener",
+  "build": { "frontendDist": "ui" },
+  "app": { "windows": [], "security": { "capabilities": [] } },
+  "bundle": { "active": false }
+}

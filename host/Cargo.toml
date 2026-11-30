@@ -1,0 +1,30 @@
+[package]
+name = "relic-opener"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tauri = "2.12.6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+mime_guess = "2"
+png = "0.18"
+percent-encoding = "2"
+rfd = { version = "0.17", default-features = false }
+zip = { version = "4.6", default-features = false, features = ["deflate"] }
+
+[target.'cfg(windows)'.dependencies]
+tempfile = "3"
+windows = { version = "0.62", features = ["Win32_System_Com", "Win32_UI_Shell_PropertiesSystem", "Win32_Storage_EnhancedStorage", "Win32_System_Com_StructuredStorage", "Win32_System_Variant"] }
+
+[build-dependencies]
+tauri-build = "2"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.dev]
+debug = 0
+incremental = false

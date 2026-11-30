@@ -1,0 +1,78 @@
+<img src="host/icons/icon.png" width="88" height="88" alt="Relic icon">
+
+# Relic
+
+**Turn a static web app into a Windows app you can launch from Start.** Relic packages HTML, JavaScript, images, and styles into a single `.relic` file. Install the shared host once. Each app then opens in its own window with its own icon and saved data.
+
+[Download Relic for Windows x64](https://github.com/BiswasSekhar/Relic/releases/latest) · [Package format and architecture](ARCHITECTURE.md) · [Contributor guide](CONTRIBUTING.md)
+
+## Try it with Inkplate
+
+Inkplate is a small layer-based poster editor built with HTML, JavaScript, and canvas. You can move the artwork, close the app, open it again from Start, and export the result as a PNG.
+
+![Inkplate displaying the Orbit study poster beside its layer and editing controls](inkplate-preview.png)
+
+1. On **Windows x64**, have Microsoft Edge WebView2 Runtime and **x64 Node.js 18 or later with npm** installed. Node runs the setup command. Relic opens apps directly afterward.
+2. Download the [setup archive](https://github.com/BiswasSekhar/Relic/releases/download/v0.3.0/relic-desktop-setup-0.3.0.tgz) and [Inkplate sample](https://github.com/BiswasSekhar/Relic/releases/download/v0.3.0/inkplate.relic) into the same folder. Open PowerShell there and run the command below.
+
+   ```powershell
+   npx --offline --yes --package=./relic-desktop-setup-0.3.0.tgz relic-setup setup
+   ```
+
+3. Double-click `inkplate.relic` and choose **Install as app**. Select **Orbital lines**, drag the artwork, and close the window. Open **Start → Relic Apps → Inkplate** to continue editing.
+
+Setup registers the file opener for the current Windows user and installs the Relic skills for Claude Code and Codex. The editor’s assets ship inside the sample, so editing and export work offline.
+
+## Package your own app
+
+From a clone of this repository, use Python 3 and the included packager. This example builds Inkplate under a second ID so you can try your own changes alongside the release sample.
+
+```powershell
+python skills/relic/scripts/pack.py examples/inkplate inkplate-demo.relic --id inkplate-demo --name "Inkplate Demo"
+```
+
+Open the resulting file to preview it. To install from the command line and verify the Start shortcut, run `python skills/relic/scripts/install.py inkplate-demo.relic`.
+
+| Starting point | What to package |
+| --- | --- |
+| Self-contained HTML file | Pass the file directly to the packager. |
+| HTML with scripts, styles, or images | Pass a directory with `index.html` at its root and the public assets alongside it. |
+| React, Vite, or another frontend project | Run the project’s static build first, then pass its output directory. Use root-relative asset URLs for client-side routing. |
+| An app created in a chat | Export the HTML or static build. The packager needs the files behind the preview. |
+
+Choose a stable lowercase app ID and write each build to a fresh output path outside the input folder. Include a square 16–256 px `icon.png` or `favicon.png`, or supply `--icon`. Relic generates an initial-based icon when the build has no artwork.
+
+### Use a coding agent
+
+With the project open locally, ask Claude Code `/relic Make this site an app` or ask Codex `$relic Make this site an app`. In a hosted chat that supports custom skills and Python execution, upload the [portable skill](https://github.com/BiswasSekhar/Relic/releases/download/v0.3.0/relic-skill.zip) and supply the exported app files. Ask for the finished `.relic` file, then open the download on Windows.
+
+## Runtime and updates
+
+- **Local assets.** The Rust host serves the package directly to WebView2. Bundle fonts and libraries with the app. The host restricts connections to the app’s own origin, so a frontend that calls an external API needs adaptation. Packages can contain up to 8,191 web files within the 128 MiB limits.
+- **Saved work.** Previewing a new build uses separate storage. When you approve an update to an installed app, the new build receives access to its existing data. Packages are unsigned. Only approve replacements from a source you trust.
+- **Recovery.** Relic keeps previous installed builds. You can open an older package and install it again. It will see the current saved data, so the app must still understand that data format. The architecture guide lists storage locations and explains how upgrades work.
+
+## Develop and test
+
+On Windows, install the Rust MSVC toolchain, Visual Studio C++ Build Tools with a Windows SDK, and WebView2. From the repository root, build the host and run its unit tests and the Python packager tests.
+
+```powershell
+cargo build --release --locked --manifest-path host/Cargo.toml
+cargo test --locked --manifest-path host/Cargo.toml
+python -B tests/test_pack.py
+```
+
+To launch your development build, pass a package to `.\host\target\release\relic-opener.exe`. The [contributor guide](CONTRIBUTING.md) covers release packaging, the offline editor test, and Windows integration tests. The [architecture guide](ARCHITECTURE.md) documents the archive format, storage isolation, and Start menu integration.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Windows asks how to open a package | Run setup for the current user. If another handler owns the extension, choose **Open with** and select `%LOCALAPPDATA%\Programs\Relic\Relic.exe`. |
+| A page opens with missing styles or images | Bundle external resources locally. Check asset paths, especially when reloading a nested route. |
+| An update preview appears empty | Open the installed app from Start to find its saved data. The preview uses its own storage until you approve installation. |
+| The packager rejects a directory | Pass the public build output. Keep hidden files, dependencies, source manifests, and credentials outside that directory. |
+
+## License
+
+The maintainer has not selected a project license.
