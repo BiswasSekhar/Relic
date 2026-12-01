@@ -46,3 +46,9 @@ python3 -B tests/test_macos_installer.py --release dist/macos-release-v0.5.0-mac
 The generated `install-macos.sh` pins its downloads to the supplied tag. Publish it together with `relic-macos-universal.tar.gz` and its `.sha256` file. The tarball contains the app, native shell setup, license, and canonical skill; the installer uses stock macOS tools. Attach the universal DMG separately if desired. Until these assets are published, the GitHub Terminal command is not live. Keep the Mac preview marked as a prerelease while Apple Silicon runtime verification and public signing remain outstanding; the preview command uses its exact tag rather than GitHub's latest stable release.
 
 The installer tests serve the real release through a local HTTP fixture and install into temporary prefixes. They verify stock-PATH installation, architecture/signature checks, update backups, artifact-data preservation, staging failures, checksum failures, traversal rejection, and symlink rejection. They do not launch the temporary apps or change Launch Services. The normal installer does register and open the installed host.
+
+## Website
+
+The GitHub Pages site is in `docs/`. It uses plain HTML, CSS, and a small JavaScript copy-command helper; there is no build step or package install. Keep its setup commands, release links, and support limits consistent with the README. Use relative asset paths so it works under the `/Relic/` project path.
+
+Preview with `python3 -m http.server 8000 --directory docs`. GitHub Pages is configured to deploy `main` and `/docs`; `docs/.nojekyll` disables Jekyll processing. Check the install commands, keyboard navigation, copy buttons, and narrow layouts before publishing changes.

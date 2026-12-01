@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relic — Static web apps on your desktop</title>
+  <meta name="description" content="Package a static web app as a .relic file. Install it on Windows or macOS with its own window, icon, and saved data. Includes Claude Code and Codex skills.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <link rel="canonical" href="https://biswassekhar.github.io/Relic/">
+  <link rel="icon" href="assets/relic.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+  <meta property="og:title" content="Relic">
+  <meta property="og:description" content="Static web apps, packaged as .relic files and installed on your desktop.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://biswassekhar.github.io/Relic/">
+  <meta property="og:image" content="https://biswassekhar.github.io/Relic/assets/inkplate.png">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="page">
+    <header>
+      <a class="brand" href="./"><img src="assets/relic.png" width="40" height="40" alt=""><span>Relic</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#install">Install</a>
+        <a href="#agents">Agent skills</a>
+        <a href="#examples">Examples</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="https://github.com/BiswasSekhar/Relic">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <div class="intro">
+        <h1>Static web apps on your desktop.</h1>
+        <p>Relic packages HTML, CSS, JavaScript, and images into one <code>.relic</code> file. Open it with Relic, choose <strong>Install as app</strong>, and launch it later with its own window, icon, and saved data.</p>
+        <p>For Windows and macOS. Free and open source under the MIT license.</p>
+      </div>
+
+      <section id="install" aria-labelledby="install-title">
+        <h2 id="install-title">Install Relic</h2>
+        <p>Run one command for your operating system. It downloads the host and installs the Claude Code and Codex skills for your user account. No source checkout is needed.</p>
+
+        <h3>macOS 14 or later</h3>
+        <p>The universal build contains Intel and Apple Silicon executables. Paste this into Terminal:</p>
+        <div class="command" data-label="macOS installation command"><pre><code>curl -fsSL https://github.com/BiswasSekhar/Relic/releases/download/v0.5.0-macos-preview/install-macos.sh | /bin/bash</code></pre></div>
+        <p>Setup needs no administrator password, Node, Rust, Homebrew, or Python. It installs <code>~/Applications/Relic.app</code>, registers Finder opening, and opens Relic. Existing app and skill copies are backed up.</p>
+        <p class="note"><strong>Mac preview:</strong> tested on Intel. Apple Silicon runtime testing is pending. The build uses ad-hoc development signing; Developer ID signing and notarization are pending. The installer keeps macOS security protections in place.</p>
+        <p><a href="https://github.com/BiswasSekhar/Relic/releases/tag/v0.5.0-macos-preview">Mac preview release</a> · <a href="https://github.com/BiswasSekhar/Relic/releases/download/v0.5.0-macos-preview/Relic_0.1.0_universal.dmg">Download the DMG</a> · <a href="https://github.com/BiswasSekhar/Relic/blob/main/MACOS.md">Mac build and setup guide</a></p>
+
+        <h3>Windows x64</h3>
+        <p>Have Microsoft Edge WebView2 Runtime and x64 Node.js 18 or later with npm installed. Run this in PowerShell:</p>
+        <div class="command" data-label="Windows installation command"><pre><code>npx --yes --package=https://github.com/BiswasSekhar/Relic/releases/download/v0.4.1/relic-desktop-setup-0.4.1.tgz relic-setup setup</code></pre></div>
+        <p>Setup installs the host for your Windows account, registers <code>.relic</code> files, and installs both agent skills. Node runs setup; Relic opens apps directly afterward.</p>
+        <p><a href="https://github.com/BiswasSekhar/Relic/releases/tag/v0.4.1">Windows release</a></p>
+
+        <h3>Open an app</h3>
+        <ol>
+          <li>Download a <code>.relic</code> file and double-click it. You can also open Relic and use its file picker.</li>
+          <li>Choose <strong>Install as app</strong> in the native menu.</li>
+          <li>Reopen it from <strong>Applications / Relic Apps</strong> on Mac or <strong>Start / Relic Apps</strong> on Windows.</li>
+        </ol>
+        <p>An installed app keeps its own package copy, so moving the original download does not stop it from opening. You can keep several apps open at once.</p>
+      </section>
+
+      <section id="agents" aria-labelledby="agents-title">
+        <h2 id="agents-title">Use it with an agent</h2>
+        <p>After setup, start a fresh Claude Code or Codex session in any project. The skills are installed for your user, across projects. The setup command does not install the coding agents themselves.</p>
+        <dl class="agent-commands">
+          <div><dt>Claude Code</dt><dd><code>/relic install ./dist</code></dd></div>
+          <div><dt>Codex</dt><dd><code>$relic install ./dist</code></dd></div>
+        </dl>
+        <p>You can also pass an existing package, such as <code>./my-app.relic</code>. The skill packages a finished static build when needed, calls the local host, and verifies its launcher. Python 3 is needed for packaging and the install helper; opening an existing <code>.relic</code> file needs only Relic.</p>
+        <p>Skill locations are <code>~/.claude/skills/relic</code> and <code>~/.agents/skills/relic</code>. Claude setup honors <code>CLAUDE_CONFIG_DIR</code>.</p>
+        <p>For a hosted chat that supports skills and code execution, use the <a href="https://github.com/BiswasSekhar/Relic/releases/download/v0.4.1/relic-skill.zip">portable packaging skill</a>. It can return a downloadable <code>.relic</code> file. Open that file on a Mac or Windows PC with Relic installed.</p>
+        <p><a href="https://github.com/BiswasSekhar/Relic/blob/main/INSTALL-PROMPT.md">Copy-paste setup prompt</a> · <a href="https://github.com/BiswasSekhar/Relic/blob/main/skills/relic/SKILL.md">Skill instructions</a></p>
+      </section>
+
+      <section id="examples" aria-labelledby="examples-title">
+        <h2 id="examples-title">Try the examples</h2>
+        <article>
+          <h3>Inkplate</h3>
+          <p>A layer-based poster editor. Move artwork, change layers, close and reopen the app, and export a PNG. Its editing assets are bundled locally.</p>
+          <p><a href="https://github.com/BiswasSekhar/Relic/releases/download/v0.4.1/inkplate.relic">Download Inkplate</a> · <a href="https://github.com/BiswasSekhar/Relic/tree/main/examples/inkplate">Source</a></p>
+          <figure>
+            <img class="screenshot" src="assets/inkplate.png" width="1120" height="780" loading="lazy" alt="Inkplate showing an Orbit study poster with Move and Brush tools, layers, and opacity controls.">
+            <figcaption>Inkplate, packaged as a Relic app.</figcaption>
+          </figure>
+        </article>
+        <article>
+          <h3>Team Brief</h3>
+          <p>A dashboard for a GitHub and Slack summary written to a local JSON file. Use the native <strong>Connect summary file…</strong> action and select a report. It checks for changes every three seconds while open.</p>
+          <p><a href="https://github.com/BiswasSekhar/Relic/releases/download/v0.4.1/team-brief.relic">Download Team Brief</a> · <a href="https://raw.githubusercontent.com/BiswasSekhar/Relic/main/examples/team-brief/sample-summary.json">Sample JSON</a> · <a href="https://github.com/BiswasSekhar/Relic/blob/main/examples/team-brief/README.md">Task prompt and file format</a></p>
+          <p>Relic gets read-only access to that one selected JSON file for the exact app build. Replacing the file at the same path refreshes the dashboard. Disconnect removes the grant. Claude Code owns the scheduled job and its connector permissions.</p>
+        </article>
+      </section>
+
+      <section id="package" aria-labelledby="package-title">
+        <h2 id="package-title">Package your own app</h2>
+        <p>Use a standalone HTML file, or a static build folder containing <code>index.html</code> and its assets. Build React, Vite, or another frontend project first, then package its output. A hosted preview needs an export of the actual files.</p>
+        <p>If you are packaging without an agent, clone the repository and run the included Python helper from its root:</p>
+        <div class="command" data-label="packaging command"><pre><code>python3 skills/relic/scripts/pack.py ./dist ./my-app.relic --id my-app --name "My App"</code></pre></div>
+        <p>Use <code>python</code> on Windows if that is your Python 3 command. Choose a stable lowercase ID for updates and a new output path outside the input folder. Include a square 16–256 px <code>icon.png</code> or <code>favicon.png</code>, or supply <code>--icon</code>. Relic supplies an initial if there is no artwork.</p>
+        <p>Open the package, or install and verify it with:</p>
+        <div class="command" data-label="package installation command"><pre><code>python3 skills/relic/scripts/install.py ./my-app.relic</code></pre></div>
+        <p>Keep dependencies, source manifests, hidden files, and credentials out of the public build. Bundle fonts, scripts, and other assets locally. Browser routing needs root-relative asset URLs.</p>
+      </section>
+
+      <section id="how-it-works" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <dl>
+          <div><dt>One package</dt><dd>A <code>.relic</code> file is a ZIP containing a small manifest and static web assets. The host validates the archive before opening it.</dd></div>
+          <div><dt>System webview</dt><dd>The Rust/Tauri host serves packaged assets directly to WKWebView on Mac or WebView2 on Windows. It does not start a local web server or run an artifact’s build scripts.</dd></div>
+          <div><dt>Local data and updates</dt><dd>Each app has separate browser storage. A different build previews in separate storage. Approving an installed-app update lets the new build keep the app’s existing data. Previous installed builds stay on disk for recovery.</dd></div>
+          <div><dt>A limited host</dt><dd>Web content is restricted to its own origin. It does not receive general filesystem access, native commands, model credentials, or connector permissions. The summary-file picker grants a narrow read-only capability.</dd></div>
+        </dl>
+        <p>Packages are unsigned. An app ID does not prove who published it. Only open and approve updates from sources you trust.</p>
+      </section>
+
+      <section id="limits" aria-labelledby="limits-title">
+        <h2 id="limits-title">What it supports today</h2>
+        <ul>
+          <li>Static frontend apps on Windows x64 and the macOS 14+ preview. There is no Linux installer.</li>
+          <li>Up to 8,191 web files, with 128 MiB archive and unpacked-content limits.</li>
+          <li>Browser features such as canvas, localStorage, and user-selected files.</li>
+          <li>No bundled backend runtime. A frontend that calls external APIs needs adaptation because connections are restricted to its own origin.</li>
+          <li>No host-managed model calls, connectors, or scheduled jobs. Team Brief reads results produced by another local tool.</li>
+        </ul>
+        <p><a href="https://github.com/BiswasSekhar/Relic/blob/main/ARCHITECTURE.md">Package format, trust boundary, and storage details</a></p>
+      </section>
+
+      <section id="development" aria-labelledby="development-title">
+        <h2 id="development-title">Source and development</h2>
+        <p>Relic is open source. The host is written in Rust with Tauri v2; the packager uses Python’s standard library.</p>
+        <div class="command" data-label="test commands"><pre><code>cargo test --locked --manifest-path host/Cargo.toml
+python3 -B tests/test_pack.py</code></pre></div>
+        <p>The Mac guide covers the Intel build, universal app and DMG, signing, and native verification. The contributor guide includes Windows integration checks and release packaging.</p>
+        <p><a href="https://github.com/BiswasSekhar/Relic">Repository</a> · <a href="https://github.com/BiswasSekhar/Relic/blob/main/CONTRIBUTING.md">Contributing</a> · <a href="https://github.com/BiswasSekhar/Relic/blob/main/MACOS-VERIFICATION.md">Mac verification report</a> · <a href="https://github.com/BiswasSekhar/Relic/issues">Report an issue</a></p>
+      </section>
+    </main>
+
+    <footer>
+      <p><a href="https://github.com/BiswasSekhar/Relic">Relic on GitHub</a> · <a href="https://github.com/BiswasSekhar/Relic/blob/main/LICENSE">MIT license</a></p>
+      <p>This is a static site hosted on GitHub Pages. No analytics, accounts, or external fonts.</p>
+    </footer>
+    <p id="copy-status" class="sr-only" role="status" aria-live="polite"></p>
+  </div>
+</body>
+</html>
