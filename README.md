@@ -2,11 +2,32 @@
 
 # Relic
 
-Relic packages a static web app into one `.relic` file. Open it with Relic, choose **Install as app**, and launch it later with its own window, icon, and saved data.
+**An offline alternative to Claude’s “Install as app” for self-contained web apps.** Build in Claude Code, Codex, or your own frontend project. Package the static output as a `.relic` file and run it locally with its own window, icon, and saved data.
+
+Fully bundled apps work offline after setup. Claude and Codex can be closed, and no AI-account sign-in is needed to open the app. Relic uses Rust, Tauri, and the system webview rather than bundling an Electron runtime.
 
 It runs on Windows x64 and macOS 14 or later. The setup commands install the shared host and user-level skills for Claude Code and Codex.
 
 [Website](https://biswassekhar.github.io/Relic/) · [Mac preview](https://github.com/BiswasSekhar/Relic/releases/tag/v0.5.0-macos-preview) · [Windows release](https://github.com/BiswasSekhar/Relic/releases/tag/v0.4.1) · [Architecture](ARCHITECTURE.md)
+
+## Relic vs. Claude’s “Install as app”
+
+Choose Relic when you want an offline static tool, a Codex-to-desktop workflow, or a portable package that opens independently of Claude.
+
+| What matters | Claude’s Install as app | Relic |
+| --- | --- | --- |
+| Opening an app | Requires an online, signed-in Claude Desktop session. | Requires Relic; no Claude or Codex session, account, or login. |
+| Offline use | Internet access is required to open an installed app. | Fully bundled static apps work offline after setup. |
+| App source | Installs eligible artifacts inside Claude. | HTML or static build output from Codex, Claude Code, or another tool. |
+| Desktop runtime | Claude Desktop; the Mac build inspected uses Electron. | Rust/Tauri with WKWebView or WebView2; no bundled Electron runtime. |
+| Updates | Follows changes to the underlying artifact. | Versioned packages; replacement requires approval before using installed data. |
+| Sharing | Shares the Claude artifact; opening requires the recipient’s Claude sign-in. | Share a `.relic` file; the recipient needs Relic, independent of the original editor. |
+| AI and connectors | Can use Claude and connectors; model requests use plan limits. | No host-managed model or connector calls; can read a selected JSON report. |
+| Native access | Optional desktop permissions, including full computer access. | No general filesystem or command bridge; one selected read-only JSON feed per build. |
+
+Claude’s feature fits apps that need its model, connectors, or desktop permissions. Relic focuses on local static apps and does not provide those integrations.
+
+Claude behavior is based on [Anthropic’s app guide](https://support.claude.com/en/articles/18516354-install-an-artifact-as-an-app) and [launch notes](https://claude.com/resources/articles/install-as-app), checked 1 December 2026. The runtime check inspected Claude for Mac 7.37095.0. CPU and RAM use have not been benchmarked against Claude. See [comparison sources and scope](COMPARISON.md).
 
 ## Install
 

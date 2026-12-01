@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Relic — Static web apps on your desktop</title>
-  <meta name="description" content="Package a static web app as a .relic file. Install it on Windows or macOS with its own window, icon, and saved data. Includes Claude Code and Codex skills.">
+  <title>Relic — An offline alternative to Claude’s Install as app</title>
+  <meta name="description" content="An offline alternative to Claude’s Install as app for static web apps. Package builds from Codex, Claude Code, or your own project and run them without an AI-account login.">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffffff">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
   <meta property="og:title" content="Relic">
-  <meta property="og:description" content="Static web apps, packaged as .relic files and installed on your desktop.">
+  <meta property="og:description" content="An offline alternative to Claude’s Install as app. Build with Codex, Claude Code, or your own tools; run static apps locally with Relic.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://biswassekhar.github.io/Relic/">
   <meta property="og:image" content="https://biswassekhar.github.io/Relic/assets/inkplate.png">
@@ -25,6 +25,7 @@
       <a class="brand" href="./"><img src="assets/relic.png" width="40" height="40" alt=""><span>Relic</span></a>
       <nav aria-label="Main navigation">
         <a href="#install">Install</a>
+        <a href="#comparison">Compare with Claude</a>
         <a href="#agents">Agent skills</a>
         <a href="#examples">Examples</a>
         <a href="#how-it-works">How it works</a>
@@ -34,10 +35,34 @@
 
     <main id="main">
       <div class="intro">
-        <h1>Static web apps on your desktop.</h1>
-        <p>Relic packages HTML, CSS, JavaScript, and images into one <code>.relic</code> file. Open it with Relic, choose <strong>Install as app</strong>, and launch it later with its own window, icon, and saved data.</p>
+        <h1>Install web apps without Claude.</h1>
+        <p>Relic is an offline alternative to Claude’s “Install as app” for self-contained web apps. Use a static build from Claude Code, Codex, or your own project.</p>
+        <p>Package it as a <code>.relic</code> file and run it locally with its own window, icon, and saved data. Fully bundled apps work offline. Claude and Codex can be closed, and no AI-account sign-in is needed to open the app.</p>
         <p>For Windows and macOS. Free and open source under the MIT license.</p>
       </div>
+
+      <section id="comparison" aria-labelledby="comparison-title">
+        <h2 id="comparison-title">Relic vs. Claude’s “Install as app”</h2>
+        <p>Choose Relic when you want a static tool that runs independently of Claude, accepts a Codex build, or can be shared as a local package.</p>
+        <div class="table-scroll" role="region" aria-label="Relic and Claude app comparison" tabindex="0">
+          <table>
+            <caption>For self-contained web apps. Checked 1 December 2026.</caption>
+            <thead><tr><th scope="col">What matters</th><th scope="col">Claude’s Install as app</th><th scope="col">Relic</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Opening an app</th><td data-column="Claude’s Install as app">Requires an online, signed-in Claude Desktop session.</td><td data-column="Relic">Requires the Relic host. No Claude or Codex session, account, or login is needed.</td></tr>
+              <tr><th scope="row">Offline use</th><td data-column="Claude’s Install as app">Internet access is required to open an installed app.</td><td data-column="Relic">Fully bundled static apps work offline after setup.</td></tr>
+              <tr><th scope="row">App source</th><td data-column="Claude’s Install as app">Installs eligible artifacts inside Claude.</td><td data-column="Relic">Packages HTML or static build output from Codex, Claude Code, or another tool.</td></tr>
+              <tr><th scope="row">Desktop runtime</th><td data-column="Claude’s Install as app">Claude Desktop. The Mac build inspected uses Electron.</td><td data-column="Relic">Rust and Tauri with WKWebView or WebView2. No bundled Electron runtime.</td></tr>
+              <tr><th scope="row">Updates</th><td data-column="Claude’s Install as app">Follows changes to the underlying artifact.</td><td data-column="Relic">Versioned package files. A replacement build needs your approval before it can use installed app data.</td></tr>
+              <tr><th scope="row">Sharing</th><td data-column="Claude’s Install as app">Shares the Claude artifact; opening requires the recipient’s Claude sign-in.</td><td data-column="Relic">Share a <code>.relic</code> file. The recipient needs Relic, independent of the tool that created it.</td></tr>
+              <tr><th scope="row">AI and connectors</th><td data-column="Claude’s Install as app">Can use Claude and connectors; model requests use plan limits.</td><td data-column="Relic">No host-managed AI calls or connectors. A separate producer can write a selected JSON report.</td></tr>
+              <tr><th scope="row">Native access</th><td data-column="Claude’s Install as app">Optional desktop permissions, including full computer access.</td><td data-column="Relic">No general filesystem or command bridge. Summary access is read-only, to one selected JSON file per build.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Claude’s feature fits apps that need its model, connectors, or desktop permissions. Relic focuses on local static apps and does not provide those integrations.</p>
+        <p class="source-note">Claude behavior: <a href="https://support.claude.com/en/articles/18516354-install-an-artifact-as-an-app">Anthropic’s app guide</a> and <a href="https://claude.com/resources/articles/install-as-app">launch notes</a>. The runtime check inspected Claude for Mac 7.37095.0. CPU and RAM use have not been benchmarked against Claude. <a href="https://github.com/BiswasSekhar/Relic/blob/main/COMPARISON.md">Comparison sources and scope</a>.</p>
+      </section>
 
       <section id="install" aria-labelledby="install-title">
         <h2 id="install-title">Install Relic</h2>
